@@ -3,6 +3,8 @@ const productGrid = document.querySelector("[data-product-grid]");
 const tempSlider = document.querySelector("[data-temp-slider]");
 const tempLabel = document.querySelector("[data-temp-label]");
 const fixturePreview = document.querySelector("[data-fixture-preview]");
+const canUseHoverEffects = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const products = [
   {
@@ -111,24 +113,51 @@ function setTemperature(value) {
 }
 
 function bindTiltCards() {
+  if (!canUseHoverEffects || prefersReducedMotion) return;
+
   document.querySelectorAll(".tilt-card").forEach((card) => {
+    if (card.dataset.tiltBound === "true") return;
+    card.dataset.tiltBound = "true";
+    let frame = 0;
+
     card.addEventListener("pointermove", (event) => {
-      const rect = card.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      card.style.transform = `perspective(900px) rotateX(${y * -6}deg) rotateY(${x * 7}deg) translateY(-2px)`;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        card.classList.add("is-tilting");
+        card.style.transform = `perspective(900px) rotateX(${y * -4}deg) rotateY(${x * 5}deg) translateY(-2px)`;
+        frame = 0;
+      });
     });
 
     card.addEventListener("pointerleave", () => {
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      card.classList.remove("is-tilting");
       card.style.transform = "";
     });
   });
 }
 
-document.addEventListener("pointermove", (event) => {
-  root.style.setProperty("--mx", `${event.clientX}px`);
-  root.style.setProperty("--my", `${event.clientY}px`);
-});
+if (canUseHoverEffects && !prefersReducedMotion) {
+  let glowFrame = 0;
+  document.addEventListener(
+    "pointermove",
+    (event) => {
+      if (glowFrame) return;
+      glowFrame = requestAnimationFrame(() => {
+        root.style.setProperty("--mx", `${event.clientX}px`);
+        root.style.setProperty("--my", `${event.clientY}px`);
+        glowFrame = 0;
+      });
+    },
+    { passive: true }
+  );
+}
 
 document.querySelectorAll("[data-filter]").forEach((button) => {
   button.addEventListener("click", () => {
@@ -156,106 +185,116 @@ document.querySelectorAll("[data-accent]").forEach((button) => {
 
 tempSlider.addEventListener("input", (event) => setTemperature(event.target.value));
 
-async function createHeroScene() {
-  const THREE = await import("https://unpkg.com/three@0.165.0/build/three.module.js");
+function createHeroScene() {
+  if (prefersReducedMotion || window.innerWidth < 760) {
+    document.body.classList.add("scene-fallback");
+    return;
+  }
+
   const canvas = document.querySelector("#galaxy-scene");
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  const group = new THREE.Group();
-  const pointer = new THREE.Vector2(0, 0);
-
-  camera.position.set(0, 0, 9);
-  scene.add(group);
-
-  const ringMaterial = new THREE.MeshStandardMaterial({
-    color: 0xf7c56b,
-    metalness: 0.72,
-    roughness: 0.24,
-    emissive: 0x4a2f08,
-    emissiveIntensity: 0.35,
-  });
-
-  const glassMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0x8edcff,
-    metalness: 0.05,
-    roughness: 0.05,
-    transmission: 0.42,
-    transparent: true,
-    opacity: 0.58,
-    emissive: 0x124052,
-    emissiveIntensity: 0.4,
-  });
-
-  const glowMaterial = new THREE.MeshBasicMaterial({
-    color: 0xffd28a,
-    transparent: true,
-    opacity: 0.7,
-  });
-
-  const ringGeo = new THREE.TorusGeometry(1.35, 0.045, 18, 128);
-  const sphereGeo = new THREE.SphereGeometry(0.22, 32, 32);
-  const crystalGeo = new THREE.OctahedronGeometry(0.52, 0);
-
-  for (let i = 0; i < 5; i += 1) {
-    const ring = new THREE.Mesh(ringGeo, ringMaterial);
-    ring.position.set(Math.cos(i * 1.24) * 2.2, Math.sin(i * 1.12) * 1.15, -i * 0.28);
-    ring.rotation.set(i * 0.45, i * 0.62, i * 0.2);
-    ring.scale.setScalar(0.72 + i * 0.1);
-    group.add(ring);
-
-    const crystal = new THREE.Mesh(crystalGeo, glassMaterial);
-    crystal.position.copy(ring.position);
-    crystal.position.z += 0.35;
-    crystal.rotation.set(i, i * 0.5, i * 0.3);
-    group.add(crystal);
-  }
-
-  for (let i = 0; i < 24; i += 1) {
-    const glow = new THREE.Mesh(sphereGeo, glowMaterial);
-    glow.position.set(
-      (Math.random() - 0.5) * 9,
-      (Math.random() - 0.5) * 5,
-      (Math.random() - 0.5) * 4
-    );
-    glow.scale.setScalar(0.45 + Math.random() * 0.9);
-    group.add(glow);
-  }
-
-  scene.add(new THREE.AmbientLight(0xffffff, 0.62));
-
-  const warmLight = new THREE.PointLight(0xffc56b, 48, 18);
-  warmLight.position.set(-3, 2, 4);
-  scene.add(warmLight);
-
-  const coolLight = new THREE.PointLight(0x8edcff, 28, 15);
-  coolLight.position.set(4, -1, 5);
-  scene.add(coolLight);
+  const context = canvas.getContext("2d", { alpha: true });
+  const pointer = { x: 0, y: 0 };
+  let active = true;
+  let animationFrame = 0;
+  let lastDraw = 0;
+  const sparks = Array.from({ length: 18 }, (_, index) => ({
+    angle: index * 0.95,
+    distance: 0.12 + (index % 6) * 0.07,
+    size: 3 + (index % 4) * 2,
+    speed: 0.00012 + (index % 5) * 0.00004,
+  }));
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
     const width = Math.max(1, rect.width);
     const height = Math.max(1, rect.height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.1);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
 
-  window.addEventListener("resize", resize);
-  window.addEventListener("pointermove", (event) => {
-    pointer.x = event.clientX / window.innerWidth - 0.5;
-    pointer.y = event.clientY / window.innerHeight - 0.5;
+  window.addEventListener("resize", resize, { passive: true });
+  if (canUseHoverEffects) {
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        pointer.x = event.clientX / window.innerWidth - 0.5;
+        pointer.y = event.clientY / window.innerHeight - 0.5;
+      },
+      { passive: true }
+    );
+  }
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      active = entry.isIntersecting;
+      if (active && !animationFrame) animate(performance.now());
+    });
+    observer.observe(canvas);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    active = document.visibilityState === "visible";
+    if (active && !animationFrame) animate(performance.now());
   });
 
   function animate(time) {
-    group.rotation.y = time * 0.00013 + pointer.x * 0.28;
-    group.rotation.x = Math.sin(time * 0.00045) * 0.08 + pointer.y * -0.16;
-    group.children.forEach((child, index) => {
-      child.rotation.z += 0.002 + index * 0.00006;
-    });
-    renderer.render(scene, camera);
-    requestAnimationFrame(animate);
+    if (!active) {
+      animationFrame = 0;
+      return;
+    }
+
+    if (time - lastDraw > 32) {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const centerX = width * (0.45 + pointer.x * 0.05);
+      const centerY = height * (0.42 + pointer.y * 0.04);
+      const base = Math.min(width, height);
+
+      context.clearRect(0, 0, width, height);
+      context.globalCompositeOperation = "lighter";
+
+      const glow = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, base * 0.48);
+      glow.addColorStop(0, "rgba(247, 197, 107, 0.16)");
+      glow.addColorStop(0.45, "rgba(142, 220, 255, 0.08)");
+      glow.addColorStop(1, "rgba(7, 8, 10, 0)");
+      context.fillStyle = glow;
+      context.fillRect(0, 0, width, height);
+
+      [
+        ["rgba(247, 197, 107, 0.66)", 0.58, 0.28, 0.00018],
+        ["rgba(142, 220, 255, 0.44)", 0.46, 0.18, -0.00022],
+        ["rgba(255, 255, 255, 0.38)", 0.34, 0.12, 0.00028],
+      ].forEach(([color, radiusX, radiusY, speed], index) => {
+        context.save();
+        context.translate(centerX, centerY);
+        context.rotate(time * speed + index * 0.75);
+        context.lineWidth = 2;
+        context.strokeStyle = color;
+        context.shadowColor = color;
+        context.shadowBlur = 18;
+        context.beginPath();
+        context.ellipse(0, 0, base * radiusX, base * radiusY, 0, 0, Math.PI * 2);
+        context.stroke();
+        context.restore();
+      });
+
+      sparks.forEach((spark) => {
+        const angle = spark.angle + time * spark.speed;
+        const x = centerX + Math.cos(angle) * base * spark.distance;
+        const y = centerY + Math.sin(angle * 1.35) * base * spark.distance * 0.7;
+        context.fillStyle = "rgba(255, 219, 150, 0.62)";
+        context.beginPath();
+        context.arc(x, y, spark.size, 0, Math.PI * 2);
+        context.fill();
+      });
+
+      context.globalCompositeOperation = "source-over";
+      lastDraw = time;
+    }
+
+    animationFrame = requestAnimationFrame(animate);
   }
 
   resize();
@@ -263,9 +302,6 @@ async function createHeroScene() {
 }
 
 renderProducts();
-bindTiltCards();
 setTemperature(tempSlider.value);
 
-createHeroScene().catch(() => {
-  document.body.classList.add("scene-fallback");
-});
+createHeroScene();

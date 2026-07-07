@@ -39,10 +39,9 @@ body::before {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(var(--lamp), 0.18), transparent 22rem),
+    radial-gradient(circle at 50% 24%, rgba(var(--lamp), 0.1), transparent 25rem),
     linear-gradient(135deg, rgba(142, 220, 255, 0.08), transparent 36%),
     linear-gradient(315deg, rgba(255, 114, 172, 0.07), transparent 42%);
-  mix-blend-mode: screen;
   z-index: 20;
 }
 
@@ -65,13 +64,21 @@ input {
   position: fixed;
   width: 18rem;
   height: 18rem;
-  left: var(--mx, 50%);
-  top: var(--my, 30%);
+  left: 0;
+  top: 0;
   pointer-events: none;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(var(--lamp), 0.18), transparent 68%);
-  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(var(--lamp), 0.1), transparent 68%);
+  opacity: 0;
+  transform: translate3d(calc(var(--mx, 50vw) - 9rem), calc(var(--my, 30vh) - 9rem), 0);
+  transition: opacity 180ms ease;
   z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cursor-glow {
+    opacity: 1;
+  }
 }
 
 .site-header {
@@ -86,9 +93,8 @@ input {
   justify-content: space-between;
   gap: 1rem;
   padding: 0 clamp(1rem, 4vw, 3.5rem);
-  background: rgba(7, 8, 10, 0.54);
+  background: rgba(7, 8, 10, 0.86);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(22px);
 }
 
 .brand,
@@ -271,7 +277,6 @@ input {
   border-color: rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.08);
   color: var(--ink);
-  backdrop-filter: blur(14px);
 }
 
 .hero-stack {
@@ -306,7 +311,6 @@ input {
   background: rgba(7, 8, 10, 0.7);
   color: var(--ink);
   font-weight: 800;
-  backdrop-filter: blur(14px);
 }
 
 .hero-photo-main {
@@ -635,7 +639,6 @@ input {
   left: 0.75rem;
   border-radius: var(--radius);
   font-weight: 900;
-  backdrop-filter: blur(14px);
 }
 
 .price-pill {
@@ -677,7 +680,7 @@ input {
   padding: clamp(4rem, 8vw, 7rem) clamp(1rem, 6vw, 5rem);
   background:
     linear-gradient(90deg, rgba(7, 8, 10, 0.82), rgba(7, 8, 10, 0.45)),
-    url("assets/shot-12.jpeg") center / cover fixed;
+    url("assets/shot-12.jpeg") center / cover;
 }
 
 .feature-copy {
@@ -817,8 +820,12 @@ input {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.tilt-card {
+.tilt-card.is-tilting {
   will-change: transform;
+}
+
+.scene-fallback #galaxy-scene {
+  display: none;
 }
 
 @media (max-width: 1100px) {
