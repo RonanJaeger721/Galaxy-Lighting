@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Galaxy Lighting | Harare Lighting Showroom</title>
+    <meta
+      name="description"
+      content="Galaxy Lighting in Harare: wall lights, chandeliers, solar lights, outdoor lanterns, ceiling pieces and modern feature lighting."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="cursor-glow" aria-hidden="true"></div>
+
+    <header class="site-header" data-header>
+      <a class="brand" href="#top" aria-label="Galaxy Lighting home">
+        <span class="brand-mark"></span>
+        <span>Galaxy Lighting</span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#collections">Collections</a>
+        <a href="#studio">Studio</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#visit">Visit</a>
+      </nav>
+      <a class="header-call" href="tel:+263785086139">0785086139</a>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-label="Galaxy Lighting showroom">
+        <canvas id="galaxy-scene" aria-hidden="true"></canvas>
+        <div class="hero-shade" aria-hidden="true"></div>
+
+        <div class="hero-copy">
+          <p class="eyebrow">Harare lighting showroom</p>
+          <h1>Galaxy Lighting</h1>
+          <p>
+            Wall lights, chandeliers, solar floodlights, outdoor lanterns and
+            modern feature pieces selected for homes, shops and statement spaces.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#collections">Explore lights</a>
+            <a class="button button-ghost" href="#visit">Visit showroom</a>
+          </div>
+        </div>
+
+        <div class="hero-stack" aria-label="Featured showroom photos">
+          <figure class="hero-photo hero-photo-main tilt-card">
+            <img src="assets/shot-06.jpeg" alt="Modern wall lights on display" />
+            <figcaption>Wall lights</figcaption>
+          </figure>
+          <figure class="hero-photo hero-photo-top tilt-card">
+            <img src="assets/shot-02.jpeg" alt="Gold chandeliers in Galaxy Lighting showroom" />
+            <figcaption>Chandeliers</figcaption>
+          </figure>
+          <figure class="hero-photo hero-photo-bottom tilt-card">
+            <img src="assets/shot-04.jpeg" alt="Solar and flood lights on a showroom wall" />
+            <figcaption>Solar lights</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="quick-strip" aria-label="Galaxy Lighting highlights">
+        <div>
+          <span>30+</span>
+          <p>wall light styles</p>
+        </div>
+        <div>
+          <span>$3+</span>
+          <p>budget friendly picks</p>
+        </div>
+        <div>
+          <span>Harare</span>
+          <p>30 South Avenue</p>
+        </div>
+        <div>
+          <span>Glow</span>
+          <p>warm, cool and color pieces</p>
+        </div>
+      </section>
+
+      <section class="section light-lab" id="studio">
+        <div class="section-heading">
+          <p class="eyebrow">Light studio</p>
+          <h2>Shape the mood before you choose the fixture.</h2>
+        </div>
+        <div class="lab-layout">
+          <div class="fixture-stage" aria-label="Interactive lighting preview">
+            <div class="wall-texture"></div>
+            <div class="fixture-preview" data-fixture-preview>
+              <span class="fixture-ring ring-one"></span>
+              <span class="fixture-ring ring-two"></span>
+              <span class="fixture-core"></span>
+              <span class="fixture-beam beam-left"></span>
+              <span class="fixture-beam beam-right"></span>
+            </div>
+          </div>
+          <div class="lab-panel">
+            <div class="control-row">
+              <span>Color temperature</span>
+              <strong data-temp-label>Warm glow</strong>
+            </div>
+            <input
+              class="range"
+              type="range"
+              min="0"
+              max="100"
+              value="35"
+              aria-label="Color temperature"
+              data-temp-slider
+            />
+            <div class="segment-control" aria-label="Fixture style">
+              <button class="segment active" data-style="halo">Halo</button>
+              <button class="segment" data-style="linear">Linear</button>
+              <button class="segment" data-style="lantern">Lantern</button>
+            </div>
+            <div class="swatch-row" aria-label="Accent colors">
+              <button class="swatch swatch-gold active" data-accent="#f7c56b" aria-label="Gold accent"></button>
+              <button class="swatch swatch-ice" data-accent="#8edcff" aria-label="Ice blue accent"></button>
+              <button class="swatch swatch-rose" data-accent="#ff72ac" aria-label="Rose accent"></button>
+              <button class="swatch swatch-mint" data-accent="#8affd2" aria-label="Mint accent"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section collections" id="collections">
+        <div class="section-heading wide">
+          <p class="eyebrow">Collections</p>
+          <h2>Different light sections, all in one showroom.</h2>
+          <div class="filter-tabs" aria-label="Filter products">
+            <button class="filter active" data-filter="all">All</button>
+            <button class="filter" data-filter="wall">Wall lights</button>
+            <button class="filter" data-filter="chandelier">Chandeliers</button>
+            <button class="filter" data-filter="solar">Solar</button>
+            <button class="filter" data-filter="outdoor">Outdoor</button>
+          </div>
+        </div>
+        <div class="product-grid" data-product-grid></div>
+      </section>
+
+      <section class="feature-band">
+        <div class="feature-copy">
+          <p class="eyebrow">Premium picks</p>
+          <h2>Crystal, gold, matte black, warm amber and cool white.</h2>
+          <p>
+            Mix practical light with decorative pieces: showroom ceiling lights
+            for sparkle, outdoor lights for security, and wall lights for ambience.
+          </p>
+        </div>
+        <div class="orbit-display" aria-hidden="true">
+          <span class="orbital orbital-one"></span>
+          <span class="orbital orbital-two"></span>
+          <span class="orbital orbital-three"></span>
+          <span class="orbital-core"></span>
+        </div>
+      </section>
+
+      <section class="section gallery-section" id="gallery">
+        <div class="section-heading">
+          <p class="eyebrow">Showroom wall</p>
+          <h2>Real pieces from the screenshots.</h2>
+        </div>
+        <div class="gallery-wall">
+          <img class="tall tilt-card" src="assets/shot-01.jpeg" alt="Wall mounted modern lights" />
+          <img class="wide tilt-card" src="assets/shot-14.jpeg" alt="Galaxy Lighting social profile screenshots" />
+          <img class="tilt-card" src="assets/shot-08.jpeg" alt="Outdoor wall lantern display" />
+          <img class="tall tilt-card" src="assets/shot-13.jpeg" alt="Wall lights with prices" />
+          <img class="tilt-card" src="assets/shot-12.jpeg" alt="Ceiling chandelier close up" />
+          <img class="wide tilt-card" src="assets/shot-03.jpeg" alt="Full showroom ceiling lighting" />
+        </div>
+      </section>
+
+      <section class="visit" id="visit">
+        <div class="visit-media tilt-card">
+          <img src="assets/shot-02.jpeg" alt="Galaxy Lighting chandelier showroom" />
+        </div>
+        <div class="visit-copy">
+          <p class="eyebrow">Visit Galaxy Lighting</p>
+          <h2>Brighten your world from South Avenue.</h2>
+          <p>30 South Avenue, Harare, Zimbabwe</p>
+          <div class="visit-actions">
+            <a class="button button-primary" href="tel:+263785086139">Call 0785086139</a>
+            <a
+              class="button button-ghost"
+              href="https://www.google.com/maps/search/?api=1&query=30%20South%20Avenue%20Harare%20Zimbabwe"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open map
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Galaxy Lighting</span>
+      <span>@galaxylightingzw</span>
+      <span>Harare, Zimbabwe</span>
+    </footer>
+
+    <script type="module" src="script.js"></script>
+  </body>
+</html>
